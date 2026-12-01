@@ -17,13 +17,24 @@ dependency; a protocol change happens here, gets a tag, and core bumps the pin.
 | `P2FluxX402Splitter` | AI agent payments (x402 `exact` and `upto`): pays into a per-seller vault, which pays the seller and the 1% fee. |
 | `P2FluxBatchVaults` | prepaid agent payments (x402 `batch-settlement`): per-seller vaults that pay the seller 97% and P2Flux 3%. |
 | `P2FluxGasRefill` | keeps the relayer in gas: swaps USDC from the gas treasury to ETH on Uniswap when the relayer runs low. |
+| `P2FluxFeeRegistry` (v2) | the one place v2 fees live: the current rates and the partner list, read by every v2 contract. |
+| `P2FluxPaymentsV2` (v2) | one-time payments, buyer-paid gas and sponsored (no ETH) in one contract, fees from the registry. |
+| `P2FluxRecurringV2` (v2) | subscriptions, same authorization model as `P2FluxRecurring`, fees from the registry. |
+| `P2FluxSend` (v2) | the Send tool on p2flux.com: the receiver gets exactly the amount sent, the fee is paid on top. |
 
-None is upgradeable or proxied. Two things can change after deployment:
+The v2 sources are in `contracts/v2/`. An integration chooses v2 per payment or subscription with
+`contract_version: 2` in the P2Flux API; v1 stays the default.
+
+None is upgradeable or proxied. These things can change after deployment:
 
 - `P2FluxRecurring.relayer`, rotatable by the immutable `admin` so a compromised hot key can be
   replaced without redeploying.
 - `P2FluxGasRefill`'s limits - `dailyCapUsdc`, `maxTargetWei` and `maxSlippageBps` (never above 5%) -
   through `setLimits`, callable only by the immutable `treasury` whose USDC it spends.
+- `P2FluxFeeRegistry`'s rates and partner list, set by its immutable `admin` within hard caps in the
+  code (2% and 0.20 USDC fixed), each change taking effect 48 hours after it is announced on chain.
+  The admin cannot move funds.
+- `P2FluxRecurringV2.relayer`, rotatable by its immutable `admin`, as on v1.
 
 Everything else is fixed at deployment.
 
@@ -43,6 +54,7 @@ Raw ABIs, if you would rather not take the package: `abi/P2FluxRecurring.json`,
 `abi/P2FluxX402Splitter.json` (also as `@p2flux/contracts/artifacts/<name>.json`).
 `P2FluxBatchVaults` has no JSON file; its ABI is `p2fluxBatchVaultsAbi` in `@p2flux/contracts/x402`.
 `P2FluxGasRefill` has no published ABI; `npm run compile` writes it to `out/`.
+The v2 contracts have no published ABI here yet; `forge build` compiles them to `forge-out/`.
 They are build output of the `.sol` files here — `npm run abi:check`
 fails if they have drifted from a fresh compile.
 
@@ -61,8 +73,15 @@ npm run build        # TypeScript -> dist/
 ```
 
 `npm test` needs [Foundry](https://book.getfoundry.sh/)'s `anvil` on your `PATH`. It is used purely
-as a local EVM to test against — the build system is solc via npm, so there is no Foundry or Hardhat
-project to configure.
+as a local EVM to test against — the build system for the v1 contracts is solc via npm.
+
+The fuzz and invariant suites, and the tests of the v2 contracts, run under Foundry (`foundry.toml`,
+`test/foundry/`):
+
+```bash
+forge install foundry-rs/forge-std@v1.9.7 --no-git
+forge test
+```
 
 `dist/` is committed on release tags so consumers can install straight from a git tag without
 running install scripts. It is build output; edit `src/`.
@@ -85,7 +104,7 @@ Constants for both networks live in `src/addresses.ts`.
 | P2FluxFeeRegistry (v2) | `0xD2cF395AD32FadA56f9915b30cF27D38f810FE06` | fees for v2; every change waits 48 h; deployed 2026-11-27 · [Sourcify exact_match](https://repo.sourcify.dev/8453/0xD2cF395AD32FadA56f9915b30cF27D38f810FE06) · [BaseScan](https://basescan.org/address/0xD2cF395AD32FadA56f9915b30cF27D38f810FE06) |
 | P2FluxPaymentsV2 | `0x5915dc4808D0b04588cec96C186C71777F5523b6` | one-time payments v2; deployed 2026-11-27 · [Sourcify exact_match](https://repo.sourcify.dev/8453/0x5915dc4808D0b04588cec96C186C71777F5523b6) · [BaseScan](https://basescan.org/address/0x5915dc4808D0b04588cec96C186C71777F5523b6) |
 | P2FluxRecurringV2 | `0x5CA68E8dF8409DF35434B35E93fcBc81D9DE7919` | subscriptions v2; deployed 2026-11-27 · [Sourcify exact_match](https://repo.sourcify.dev/8453/0x5CA68E8dF8409DF35434B35E93fcBc81D9DE7919) · [BaseScan](https://basescan.org/address/0x5CA68E8dF8409DF35434B35E93fcBc81D9DE7919) |
-| P2FluxSend | `0xD8705734c5eD8d736879F9BAe588Fb74d63b8235` | Send USDC (p2flux.com/tools/send-usdc); deployed 2026-11-27 · [Sourcify exact_match](https://repo.sourcify.dev/8453/0xD8705734c5eD8d736879F9BAe588Fb74d63b8235) · [BaseScan](https://basescan.org/address/0xD8705734c5eD8d736879F9BAe588Fb74d63b8235) |
+| P2FluxSend | `0xD8705734c5eD8d736879F9BAe588Fb74d63b8235` | Send tool, USDC on Base (p2flux.com/tools/send); deployed 2026-11-27 · [Sourcify exact_match](https://repo.sourcify.dev/8453/0xD8705734c5eD8d736879F9BAe588Fb74d63b8235) · [BaseScan](https://basescan.org/address/0xD8705734c5eD8d736879F9BAe588Fb74d63b8235) |
 | USDC (Circle, native) | `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913` | canonical |
 
 The sponsored pair lets a buyer holding USDC and no ETH pay, start a subscription, or repair or remove
@@ -100,8 +119,13 @@ single sponsored fee. Sepolia: `0x876f7b98e8c06291ec916a3223a92038b0a8774f` / `0
 |---|---|
 | P2FluxX402Splitter (v2) | [`0x12Ae2c266014EB2A181024D12be9C4e5F468f7c8`](https://sepolia.basescan.org/address/0x12Ae2c266014EB2A181024D12be9C4e5F468f7c8) |
 | P2FluxBatchVaults | [`0x08EbEb85c53895F752bdAc9C115aF33FCff04F3E`](https://sepolia.basescan.org/address/0x08EbEb85c53895F752bdAc9C115aF33FCff04F3E) |
+| P2FluxFeeRegistry (v2) | [`0xC8358FF6d45272581b8C2D5E38E0AcE1DfdA6031`](https://sepolia.basescan.org/address/0xC8358FF6d45272581b8C2D5E38E0AcE1DfdA6031) |
+| P2FluxPaymentsV2 | [`0xEC2fFAa31fb6AE9D2FCD48119C8c5c2c4E1dF780`](https://sepolia.basescan.org/address/0xEC2fFAa31fb6AE9D2FCD48119C8c5c2c4E1dF780) |
+| P2FluxRecurringV2 | [`0xFBc650689fEA1DbC23113841D8FD0Be4992FacA3`](https://sepolia.basescan.org/address/0xFBc650689fEA1DbC23113841D8FD0Be4992FacA3) |
+| P2FluxSend | [`0x52928B8B5a641eef9912b9101E6094C8180d996f`](https://sepolia.basescan.org/address/0x52928B8B5a641eef9912b9101E6094C8180d996f) |
 | USDC (Circle) | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
 
+The v2 Sepolia addresses are in `manifests/base-sepolia-v2.json` (not yet in `src/addresses.ts`).
 Base Sepolia remains the test deployment. Deployment tooling that signs with
 a live key is deliberately not here — it belongs with the operator, in the private infrastructure.
 
