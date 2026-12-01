@@ -51,7 +51,8 @@ import { p2fluxX402SplitterAbi, p2fluxBatchVaultsAbi, x402VaultAddress } from '@
 
 Raw ABIs, if you would rather not take the package: `abi/P2FluxRecurring.json`,
 `abi/P2FluxSplitter.json`, `abi/P2FluxSponsoredSplitter.json`, `abi/P2FluxGasSponsor.json`,
-`abi/P2FluxX402Splitter.json` (also as `@p2flux/contracts/artifacts/<name>.json`).
+`abi/P2FluxX402Splitter.json`, and for contracts v2 `abi/P2FluxFeeRegistry.json`, `abi/P2FluxPaymentsV2.json`,
+`abi/P2FluxRecurringV2.json`, `abi/P2FluxSend.json` (also as `@p2flux/contracts/artifacts/<name>.json`).
 `P2FluxBatchVaults` has no JSON file; its ABI is `p2fluxBatchVaultsAbi` in `@p2flux/contracts/x402`.
 `P2FluxGasRefill` has no published ABI; `npm run compile` writes it to `out/`.
 The v2 contracts have no published ABI here yet; `forge build` compiles them to `forge-out/`.
@@ -125,7 +126,7 @@ single sponsored fee. Sepolia: `0x876f7b98e8c06291ec916a3223a92038b0a8774f` / `0
 | P2FluxSend | [`0x52928B8B5a641eef9912b9101E6094C8180d996f`](https://sepolia.basescan.org/address/0x52928B8B5a641eef9912b9101E6094C8180d996f) |
 | USDC (Circle) | `0x036CbD53842c5426634e7929541eC2318f3dCF7e` |
 
-The v2 Sepolia addresses are in `manifests/base-sepolia-v2.json` (not yet in `src/addresses.ts`).
+The v2 Sepolia addresses come from `manifests/base-sepolia-v2.json` and are in `src/addresses.ts` since 0.6.0.
 Base Sepolia remains the test deployment. Deployment tooling that signs with
 a live key is deliberately not here — it belongs with the operator, in the private infrastructure.
 

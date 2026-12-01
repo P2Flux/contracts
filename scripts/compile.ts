@@ -14,6 +14,10 @@ const CONTRACTS = [
   'P2FluxX402Splitter.sol',
   'P2FluxBatchVaults.sol',
   'P2FluxGasRefill.sol',
+  'v2/P2FluxFeeRegistry.sol',
+  'v2/P2FluxPaymentsV2.sol',
+  'v2/P2FluxRecurringV2.sol',
+  'v2/P2FluxSend.sol',
   'test/MockTokens.sol',
   'test/MockX402.sol',
 ]

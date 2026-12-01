@@ -7,6 +7,18 @@ export const BASE_SEPOLIA = {
   x402Splitter: '0x12Ae2c266014EB2A181024D12be9C4e5F468f7c8',
   /** P2FluxBatchVaults (prepaid agent payments, 3%). Code checked on-chain 2026-10-02. */
   batchVaults: '0x08EbEb85c53895F752bdAc9C115aF33FCff04F3E',
+  /**
+   * Contracts v2 (test), deployed 2026-11-24 from commit 694d830, Sourcify exact_match,
+   * manifest manifests/base-sepolia-v2.json. Code checked on-chain 2026-12-01.
+   */
+  feeRegistry: '0xC8358FF6d45272581b8C2D5E38E0AcE1DfdA6031',
+  feeRegistryDeployBlock: 63018197,
+  paymentsV2: '0xEC2fFAa31fb6AE9D2FCD48119C8c5c2c4E1dF780',
+  paymentsV2DeployBlock: 63018199,
+  recurringV2: '0xFBc650689fEA1DbC23113841D8FD0Be4992FacA3',
+  recurringV2DeployBlock: 63018202,
+  send: '0x52928B8B5a641eef9912b9101E6094C8180d996f',
+  sendDeployBlock: 63018204,
   explorer: 'https://sepolia.basescan.org',
 } as const
 

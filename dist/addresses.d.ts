@@ -7,6 +7,18 @@ export declare const BASE_SEPOLIA: {
     readonly x402Splitter: "0x12Ae2c266014EB2A181024D12be9C4e5F468f7c8";
     /** P2FluxBatchVaults (prepaid agent payments, 3%). Code checked on-chain 2026-10-02. */
     readonly batchVaults: "0x08EbEb85c53895F752bdAc9C115aF33FCff04F3E";
+    /**
+     * Contracts v2 (test), deployed 2026-11-24 from commit 694d830, Sourcify exact_match,
+     * manifest manifests/base-sepolia-v2.json. Code checked on-chain 2026-12-01.
+     */
+    readonly feeRegistry: "0xC8358FF6d45272581b8C2D5E38E0AcE1DfdA6031";
+    readonly feeRegistryDeployBlock: 63018197;
+    readonly paymentsV2: "0xEC2fFAa31fb6AE9D2FCD48119C8c5c2c4E1dF780";
+    readonly paymentsV2DeployBlock: 63018199;
+    readonly recurringV2: "0xFBc650689fEA1DbC23113841D8FD0Be4992FacA3";
+    readonly recurringV2DeployBlock: 63018202;
+    readonly send: "0x52928B8B5a641eef9912b9101E6094C8180d996f";
+    readonly sendDeployBlock: 63018204;
     readonly explorer: "https://sepolia.basescan.org";
 };
 /**
@@ -75,6 +87,18 @@ export declare const CHAINS: {
         readonly x402Splitter: "0x12Ae2c266014EB2A181024D12be9C4e5F468f7c8";
         /** P2FluxBatchVaults (prepaid agent payments, 3%). Code checked on-chain 2026-10-02. */
         readonly batchVaults: "0x08EbEb85c53895F752bdAc9C115aF33FCff04F3E";
+        /**
+         * Contracts v2 (test), deployed 2026-11-24 from commit 694d830, Sourcify exact_match,
+         * manifest manifests/base-sepolia-v2.json. Code checked on-chain 2026-12-01.
+         */
+        readonly feeRegistry: "0xC8358FF6d45272581b8C2D5E38E0AcE1DfdA6031";
+        readonly feeRegistryDeployBlock: 63018197;
+        readonly paymentsV2: "0xEC2fFAa31fb6AE9D2FCD48119C8c5c2c4E1dF780";
+        readonly paymentsV2DeployBlock: 63018199;
+        readonly recurringV2: "0xFBc650689fEA1DbC23113841D8FD0Be4992FacA3";
+        readonly recurringV2DeployBlock: 63018202;
+        readonly send: "0x52928B8B5a641eef9912b9101E6094C8180d996f";
+        readonly sendDeployBlock: 63018204;
         readonly explorer: "https://sepolia.basescan.org";
     };
     readonly 8453: {
