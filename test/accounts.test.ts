@@ -26,9 +26,8 @@ import {
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 import { abiAuth, recurringAbi, recurringSubscriptionId } from '../src/recurring.js'
-import { KEYS, baseAuth, startHarness, type Harness } from './_anvil.js'
+import { KEYS, anvilInstalled, baseAuth, startHarness, type Harness } from './_anvil.js'
 
-const anvilInstalled = existsSync(`${homedir()}/.foundry/bin/anvil`)
 
 let h: Harness
 

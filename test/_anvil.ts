@@ -2,7 +2,7 @@
  * Local-chain harness for the P2FluxRecurring security suite: boots anvil, deploys the contract and
  * a mock token, and hands tests typed helpers. Time travel via evm_increaseTime.
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { spawn, type ChildProcess } from 'node:child_process'
 import { homedir } from 'node:os'
 import {
@@ -23,7 +23,10 @@ import {
   type RecurringAuthorization,
 } from '../src/recurring.js'
 
-const ANVIL = `${homedir()}/.foundry/bin/anvil`
+// foundryup puts anvil in ~/.foundry/bin, Homebrew in /opt/homebrew/bin (or /usr/local/bin): the first that exists.
+const ANVIL = [process.env.ANVIL, `${homedir()}/.foundry/bin/anvil`, '/opt/homebrew/bin/anvil', '/usr/local/bin/anvil']
+  .find((p): p is string => !!p && existsSync(p)) ?? `${homedir()}/.foundry/bin/anvil`
+export const anvilInstalled = existsSync(ANVIL)
 
 /* One anvil per harness, on its own port. `node --test` runs test files in PARALLEL PROCESSES, so a
  * fixed port means the second suite to start either attaches to the first one's chain or fails to
